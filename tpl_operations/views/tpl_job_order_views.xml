@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- list View for TPL Job Orders -->
+    <record id="view_tpl_job_order_list" model="ir.ui.view">
+        <field name="name">tpl.job.order.list</field>
+        <field name="model">tpl.job.order</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="state"/>
+                <field name="inbound_order_count" string="Inbound Orders"/>
+                <field name="outbound_order_count" string="Outbound Orders"/>
+                <field name="wh_in_count" string="WH/In"/>
+                <field name="wh_out_count" string="WH/Out"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View for TPL Job Orders -->
+    <record id="view_tpl_job_order_form" model="ir.ui.view">
+        <field name="name">tpl.job.order.form</field>
+        <field name="model">tpl.job.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Start Job" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_done" string="Mark Done" type="object" class="btn-primary" invisible="state != 'in_progress'"/>
+                    <button name="action_open_invoice_wizard" string="Create Invoice" type="object" class="btn-secondary" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done,cancel"/>
+                </header>
+                <sheet>
+                    <!-- Smart buttons for quick access -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_inbound_orders" type="object" class="oe_stat_button" icon="fa-sign-in">
+                            <field name="inbound_order_count" widget="statinfo" string="Inbound Orders"/>
+                        </button>
+                        <button name="action_view_outbound_orders" type="object" class="oe_stat_button" icon="fa-sign-out">
+                            <field name="outbound_order_count" widget="statinfo" string="Outbound Orders"/>
+                        </button>
+                        <button name="action_view_inbound_transfers" type="object" class="oe_stat_button" icon="fa-truck">
+                            <field name="wh_in_count" widget="statinfo" string="WH/In"/>
+                        </button>
+						<button name="action_view_outbound_transfers" type="object" class="oe_stat_button" icon="fa-truck">
+                            <field name="wh_out_count" widget="statinfo" string="WH/Out"/>
+                        </button>
+						<button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-invoice">
+                            <field string="Invoices" name="id" widget="statinfo"/>
+                        </button>
+                        <!-- Simple statinfo for WH/Out -->
+                        <!-- <div class="oe_stat_button"> -->
+                            <!-- <i class="fa fa-truck"/> -->
+                            <!-- <field name="wh_out_count" widget="statinfo" string="WH/Out"/> -->
+                        <!-- </div> -->
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="client_id"/>
+                            <field name="state"/>
+                        </group>
+                        <group>
+                            <field name="sale_order_id" />
+                            <field name="total_wh_operations" string="Total Operations" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Storage Information -->
+                    <group string="Storage Information">
+                        <field name="storage_rate_id"/>
+                        <field name="estimated_storage_days" readonly="1"/>
+                        <field name="estimated_storage_cost" readonly="1"/>
+                    </group>
+
+                    <notebook>
+                        <!-- Service Orders Page -->
+                        <page string="Service Orders">
+                            <field name="service_order_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="service_type"/>
+                                    <field name="state"/>
+                                    <field name="responsible_id"/>
+                                    <field name="total_estimated_cost"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Inbound Orders Page -->
+                        <page string="Inbound Orders">
+                            <field name="inbound_order_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="state"/>
+                                    <field name="transfer_ids" string="Linked Transfer" widget="one2many_list"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Outbound Orders Page -->
+                        <page string="Outbound Orders">
+                            <field name="outbound_order_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="state"/>
+                                    <field name="partner_id"/>
+                                    <field name="transfer_ids" string="Linked Transfer" widget="one2many_list"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Inbound Transfers">
+                            <field name="inbound_transfer_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="scheduled_date"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Outbound Transfers">
+                            <field name="outbound_transfer_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="scheduled_date"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Billing Information">
+                            <field name="invoice_line_ids">
+                                <list>
+                                    <field name="move_id" string="Invoice"/>
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="price_subtotal"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+	
+	<!-- Kanban View for TPL Job Orders -->
+	<record id="view_tpl_job_order_kanban" model="ir.ui.view">
+		<field name="name">tpl.job.order.kanban</field>
+		<field name="model">tpl.job.order</field>
+		<field name="arch" type="xml">
+			<kanban default_group_by="state">
+				<field name="state"/>
+				<templates>
+					<t t-name="kanban-box">
+						<div class="oe_kanban_global_click">
+							<div class="o_kanban_record_title">
+								<field name="name"/>
+							</div>
+							<div>
+								<field name="client_id"/>
+							</div>
+							<div>
+								State: <field name="state"/>
+							</div>
+							<div>
+								Inbound: <field name="inbound_order_count"/>
+								Outbound: <field name="outbound_order_count"/>
+							</div>
+						</div>
+					</t>
+				</templates>
+			</kanban>
+		</field>
+	</record>
+
+    <!-- Search View for TPL Job Orders -->
+    <record id="view_tpl_job_order_search" model="ir.ui.view">
+        <field name="name">tpl.job.order.search</field>
+        <field name="model">tpl.job.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+                <field name="client_id"/>
+                <field name="state"/>
+                <separator/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="In Progress" name="in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Client" name="group_by_client" context="{'group_by': 'client_id'}"/>
+                    <filter string="State" name="group_by_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for TPL Job Orders -->
+    <record id="action_tpl_job_order" model="ir.actions.act_window">
+        <field name="name">TPL Job Orders</field>
+        <field name="res_model">tpl.job.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_tpl_job_order_kanban"/>
+        <field name="search_view_id" ref="view_tpl_job_order_search"/>
+        <field name="context">{'default_state': 'draft'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new TPL Job Order to manage all logistics operations for a client.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action to open TPL Job Orders from Sale Order -->
+    <record id="action_sale_order_tpl_jobs" model="ir.actions.act_window">
+        <field name="name">TPL Job Orders</field>
+        <field name="res_model">tpl.job.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('sale_order_id', '=', active_id)]</field>
+        <field name="context">{
+            'default_sale_order_id': active_id,
+            'search_default_sale_order_id': active_id
+        }</field>
+    </record>
+</odoo>

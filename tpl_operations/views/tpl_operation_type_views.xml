@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tpl_operation_type_list" model="ir.ui.view">
+        <field name="name">tpl.operation.type.list</field>
+        <field name="model">tpl.operation.type</field>
+        <field name="arch" type="xml">
+            <list string="Operation Types">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="supported_categories"/>
+                <field name="sequence_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tpl_operation_type_form" model="ir.ui.view">
+        <field name="name">tpl.operation.type.form</field>
+        <field name="model">tpl.operation.type</field>
+        <field name="arch" type="xml">
+            <form string="Operation Type Configuration">
+                <header>
+                    <button name="generate_service_orders" type="object" string="Generate Service Orders" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="General Information">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="supported_categories"/>
+                            <field name="barcode"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Sequence Configuration">
+                            <field name="sequence_id"/>
+                            <field name="sequence_prefix"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Operation Behavior">
+                            <field name="create_backorder"/>
+                            <field name="show_report_at_validation"/>
+                        </group>
+                        <group string="Package Handling">
+                            <field name="move_entire_packages"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Lot/Serial Number Handling">
+                            <field name="create_new_lots"/>
+                            <field name="use_existing_lots"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Default Locations">
+                            <field name="default_source_location_id"/>
+                            <field name="default_dest_location_id"/>
+                        </group>
+                    </group>
+                    
+                    <!-- CORRECT One2many widget structure -->
+                    <group string="Linked Service Types">
+                        <field name="service_type_ids">
+                            <!-- This creates the context for tpl.service.type -->
+                            <list>
+                                <field name="name"/>
+                                <field name="code"/>
+                                <field name="category"/>
+                                <field name="subcategory"/>
+                                <field name="pricing_unit" string="Billing Unit"/>
+                                <field name="standard_rate" string="Standard Rate"/>
+                                <field name="active"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- Action -->
+    <record id="action_tpl_operation_type" model="ir.actions.act_window">
+        <field name="name">Operation Types</field>
+        <field name="res_model">tpl.operation.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_tpl_operation_type_list"/>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_tpl_operation_type_search" model="ir.ui.view">
+        <field name="name">tpl.operation.type.search</field>
+        <field name="model">tpl.operation.type</field>
+        <field name="arch" type="xml">
+            <search string="Search Operation Types">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="supported_categories"/>
+                <filter name="storage" string="Storage Services" domain="[('supported_categories', 'in', ['storage', 'all'])]"/>
+                <filter name="transport" string="Transport Services" domain="[('supported_categories', 'in', ['transport', 'all'])]"/>
+                <filter name="handling" string="Material Handling" domain="[('supported_categories', 'in', ['handling', 'all'])]"/>
+                <filter name="clearance" string="Clearing &amp; Forwarding" domain="[('supported_categories', 'in', ['clearance', 'all'])]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_category" string="Supported Category" context="{'group_by': 'supported_categories'}"/>
+                    <filter name="group_by_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Service Type Views -->
+    <record id="view_tpl_service_type_form" model="ir.ui.view">
+        <field name="name">tpl.service.type.form</field>
+        <field name="model">tpl.service.type</field>
+        <field name="arch" type="xml">
+            <form string="Service Type Configuration">
+                <header>
+                    <button name="copy" type="object" string="Duplicate" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-money" invisible="is_quote_based">
+                            <div class="o_form_field o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="standard_rate" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                </span>
+                                <span class="o_stat_text">Standard Rate</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-tag" invisible="is_quote_based">
+                            <div class="o_form_field o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="pricing_unit"/>
+                                </span>
+                                <span class="o_stat_text">Billing Unit</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-exclamation-triangle" invisible="not is_quote_based">
+                            <div class="o_form_field o_stat_info">
+                                <span class="o_stat_value text-warning">
+                                    Quote Based
+                                </span>
+                                <span class="o_stat_text">Pricing</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <group>
+                        <group string="Basic Information">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="category" required="1"/>
+                            <field name="subcategory"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Pricing Configuration">
+                            <field name="pricing_unit" required="1"/>
+                            <field name="standard_rate" required="not is_quote_based" readonly="is_quote_based"/>
+                            <field name="min_quantity" invisible="is_quote_based"/>
+                            <field name="is_quote_based" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Service Configuration">
+                            <group>
+                                <group string="Product &amp; Operations">
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="uom_id" readonly="1"/>
+                                    <field name="operation_type_id"/>
+                                </group>
+                                <group string="Service Requirements">
+                                    <field name="requires_volume"/>
+                                    <field name="requires_duration"/>
+                                    <field name="requires_container_info"/>
+                                    <field name="is_hazardous"/>
+                                    <field name="requires_lot_serial"/>
+                                </group>
+                            </group>
+
+                            <separator string="Container &amp; Storage Configuration"/>
+                            
+                            <group>
+                                <group>
+                                    <field name="container_size" invisible="not requires_container_info"/>
+                                </group>
+                                <!-- <group> -->
+                                    <!-- <field name="storage_type" invisible="category != 'storage'"/> -->
+                                <!-- </group> -->
+                            </group>
+                        </page>
+
+                        <page string="Description">
+                            <field name="description" nolabel="1" placeholder="Describe this service type, including any special instructions or requirements..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tpl_service_type_tree" model="ir.ui.view">
+        <field name="name">tpl.service.type.list</field>
+        <field name="model">tpl.service.type</field>
+        <field name="arch" type="xml">
+            <list string="Service Types">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category"/>
+                <field name="subcategory"/>
+                <field name="pricing_unit" string="Billing Unit"/>
+                <field name="standard_rate" string="Rate (AED)"/>
+                <field name="min_quantity" string="Min Qty"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tpl_service_type_search" model="ir.ui.view">
+        <field name="name">tpl.service.type.search</field>
+        <field name="model">tpl.service.type</field>
+        <field name="arch" type="xml">
+            <search string="Search Service Types">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category"/>
+                <field name="subcategory"/>
+                <filter name="active" string="Active" domain="[('active', '=', True)]"/>
+                <filter name="inactive" string="Inactive" domain="[('active', '=', False)]"/>
+                <filter name="storage" string="Storage Services" domain="[('category', '=', 'storage')]"/>
+                <filter name="transport" string="Transport Services" domain="[('category', '=', 'transport')]"/>
+                <filter name="vas" string="VAS Services" domain="[('category', '=', 'vas')]"/>
+                <filter name="misc" string="Miscellaneous" domain="[('category', '=', 'misc')]"/>
+                <filter name="quote_based" string="Quote Based" domain="[('is_quote_based', '=', True)]"/>
+                <filter name="fixed_rate" string="Fixed Rate" domain="[('is_quote_based', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_category" string="Category" context="{'group_by': 'category'}"/>
+                    <filter name="group_by_subcategory" string="Subcategory" context="{'group_by': 'subcategory'}"/>
+                    <filter name="group_by_pricing" string="Pricing Unit" context="{'group_by': 'pricing_unit'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Service Type Action -->
+    <record id="action_tpl_service_type" model="ir.actions.act_window">
+        <field name="name">Service Types</field>
+        <field name="res_model">tpl.service.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_tpl_service_type_search"/>
+    </record>
+
+    <!-- Service Order List View -->
+    <record id="view_tpl_service_order_list" model="ir.ui.view">
+        <field name="name">tpl.service.order.list</field>
+        <field name="model">tpl.service.order</field>
+        <field name="arch" type="xml">
+            <list string="Service Orders">
+                <field name="name"/>
+                <field name="job_id"/>
+                <field name="service_type"/>
+                <field name="state"/>
+                <field name="priority" widget="priority"/>
+                <field name="responsible_id"/>
+                <field name="date_deadline"/>
+                <field name="total_estimated_cost" sum="Total"/>
+                <field name="completion_rate" widget="progressbar" options="{'editable': false}"/>
+                <field name="has_storage_services" invisible="1"/>
+                <field name="has_transport_services" invisible="1"/>
+                <field name="has_vas_services" invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Service Order Form View - CLEANED -->
+    <record id="view_tpl_service_order_form" model="ir.ui.view">
+        <field name="name">tpl.service.order.form</field>
+        <field name="model">tpl.service.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary" state="draft"/>
+                    <button name="action_assign" string="Assign" type="object" class="btn-secondary" state="confirmed" invisible="responsible_id"/>
+                    <button name="action_start" string="Start" type="object" class="btn-primary" state="assigned"/>
+                    <button name="action_done" string="Mark Done" type="object" class="btn-primary" state="in_progress"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" state="draft,confirmed,assigned,in_progress"/>
+                    <button name="action_reset" string="Reset" type="object" class="btn-secondary" state="done,cancel"/>
+                    <button name="action_add_service" string="Add Service" type="object" class="btn-primary"/>
+                    <button name="action_view_service_lines" string="View Lines" type="object" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,assigned,in_progress,done,cancel" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_service_lines" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="completion_rate" widget="progressbar" options="{'editable': false}"/>
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Completion</span>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <widget name="web_ribbon" title="Multiple Services" bg_color="bg-warning" invisible="service_line_ids == 1"/>
+                    
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="job_id"/>
+                            <field name="service_type" readonly="1"/>
+                            <field name="state"/>
+                        </group>
+                        <group>
+                            <field name="priority"/>
+                            <field name="date_deadline"/>
+                            <field name="responsible_id"/>
+                            <field name="total_estimated_cost" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <!-- Service Lines Section -->
+                    <group string="Service Lines">
+                        <field name="service_line_ids">
+                            <list editable="bottom" delete="true" create="true">
+                                <field name="sequence" widget="handle"/>
+                                <field name="service_type_id"/>
+                                <field name="service_category" invisible="1"/>
+                                <field name="quantity"/>
+                                <field name="pricing_unit" readonly="1"/>
+                                <field name="unit_price"/>
+                                <field name="total_price" sum="Total" readonly="1"/>
+                                <field name="is_completed" readonly="1"/>
+                                <field name="state" invisible="1"/>
+                            </list>
+                        </field>
+                    </group>
+                    
+                    <!-- Service Details Notebook -->
+                    <!-- Service Details Notebook -->
+					<notebook>
+						<page string="Order Details">
+							<group string="Location Configuration">
+								<field name="source_location_id"/>
+								<field name="dest_location_id"/>
+							</group>
+							
+							<group string="Additional Information">
+								<field name="transport_info" placeholder="Vehicle/Route details"/>
+								<field name="port_id"/>
+								<field name="packing_type"/>
+							</group>
+							
+							<group string="Quality &amp; Notes">
+								<field name="quality_notes" placeholder="Quality requirements..." nolabel="1"/>
+							</group>
+						</page>
+						
+						<page string="Instructions">
+							<field name="instructions" placeholder="Detailed work instructions..." nolabel="1"/>
+						</page>
+						
+						<page string="Cost Summary">
+							<div class="alert alert-info">
+								<strong>Total Estimated Cost:</strong> <field name="total_estimated_cost"/> AED
+							</div>
+							<field name="cost_breakdown" widget="html" nolabel="1"/>
+						</page>
+						
+						<page string="Activities">
+							<label for="activity_summary" string="Schedule Activity"/>
+							<group>
+								<field name="activity_summary" placeholder="Next activity summary"/>
+								<field name="activity_date_deadline"/>
+							</group>
+						</page>
+						
+						<page string="Source Information">
+							<group>
+								<field name="sale_order_id" readonly="1"/>
+								<field name="sale_line_id" readonly="1"/>
+								<field name="client_id" readonly="1"/>
+							</group>
+						</page>
+					</notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Service Order Search View -->
+    <record id="view_tpl_service_order_search" model="ir.ui.view">
+        <field name="name">tpl.service.order.search</field>
+        <field name="model">tpl.service.order</field>
+        <field name="arch" type="xml">
+            <search string="Search Service Orders">
+                <field name="name"/>
+                <field name="job_id"/>
+                <field name="client_id"/>
+                <field name="service_type"/>
+                <field name="responsible_id"/>
+                
+                <!-- Filters -->
+                <filter name="my_orders" string="My Orders" domain="[('responsible_id', '=', uid)]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                
+                <!-- Priority Filters -->
+                <filter name="urgent" string="Urgent" domain="[('priority', '=', '4')]"/>
+                <filter name="high" string="High" domain="[('priority', '=', '3')]"/>
+                <filter name="normal" string="Normal" domain="[('priority', '=', '2')]"/>
+                
+                <!-- Service Category Filters -->
+                <filter name="has_storage" string="Has Storage Services" domain="[('has_storage_services', '=', True)]"/>
+                <filter name="has_transport" string="Has Transport Services" domain="[('has_transport_services', '=', True)]"/>
+                <filter name="has_vas" string="Has VAS Services" domain="[('has_vas_services', '=', True)]"/>
+                
+                <!-- Date Filters -->
+                <filter name="overdue" string="Overdue" domain="[('date_deadline', '&lt;', context_today())]"/>
+                <filter name="due_today" string="Due Today" domain="[('date_deadline', '=', context_today())]"/>
+                <filter name="due_this_week" string="Due This Week" domain="[('date_deadline', '&gt;=', context_today()), ('date_deadline', '&lt;=', context_today() + 7)]"/>
+                
+                <!-- Group By Options -->
+                <group expand="0" string="Group By">
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_priority" string="Priority" context="{'group_by': 'priority'}"/>
+                    <filter name="group_by_responsible" string="Assigned To" context="{'group_by': 'responsible_id'}"/>
+                    <filter name="group_by_service_type" string="Service Type" context="{'group_by': 'service_type'}"/>
+                    <filter name="group_by_client" string="Client" context="{'group_by': 'client_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Kanban View for Operations Dashboard -->
+    <record id="view_tpl_service_order_kanban" model="ir.ui.view">
+        <field name="name">tpl.service.order.kanban</field>
+        <field name="model">tpl.service.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="state"/>
+                <field name="service_type"/>
+                <field name="priority"/>
+                <field name="responsible_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <strong>
+                                    <field name="name"/>
+                                </strong>
+                                -
+                                <field name="service_type"/>
+                            </div>
+                            <div t-if="record.priority.raw_value == '4'" class="text-danger">
+                                <i class="fa fa-exclamation-triangle"/> URGENT
+                            </div>
+                            <div>
+                                <field name="client_id"/>
+                            </div>
+                            <div>
+                                <field name="date_deadline"/>
+                            </div>
+                            <div>
+                                <field name="responsible_id" widget="many2one_avatar"/>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <field name="state" widget="statusbar" statusbar_visible="confirmed,assigned,in_progress,done"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Kanban Board View -->
+    <record id="view_tpl_service_order_kanban_board" model="ir.ui.view">
+        <field name="name">tpl.service.order.kanban.board</field>
+        <field name="model">tpl.service.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="service_type" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="service_type"/>
+                <field name="priority"/>
+                <field name="state"/>
+                <field name="responsible_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <strong><field name="name"/></strong>
+                            </div>
+                            <div><field name="client_id"/></div>
+                            <div><field name="responsible_id" widget="many2one_avatar"/></div>
+                            <div class="o_kanban_record_bottom">
+                                <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,assigned,in_progress,done"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_tpl_service_order" model="ir.actions.act_window">
+        <field name="name">Service Orders</field>
+        <field name="res_model">tpl.service.order</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="search_view_id" ref="view_tpl_service_order_search"/>
+        <field name="context">{'search_default_draft': 1}</field>
+    </record>
+
+    <!-- Filtered actions for different service categories -->
+    <record id="action_tpl_storage_orders" model="ir.actions.act_window">
+        <field name="name">Storage Orders</field>
+        <field name="res_model">tpl.service.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('has_storage_services', '=', True)]</field>
+        <field name="view_id" ref="view_tpl_service_order_kanban"/>
+    </record>
+
+    <record id="action_tpl_service_order_board" model="ir.actions.act_window">
+		<field name="name">Service Orders Board</field>
+		<field name="res_model">tpl.service.order</field>
+		<field name="view_mode">kanban,list,form</field>
+		<field name="view_id" ref="view_tpl_service_order_kanban_board"/>
+	</record>
+	<record id="action_tpl_transport_orders" model="ir.actions.act_window">
+        <field name="name">Transport Orders</field>
+        <field name="res_model">tpl.service.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('has_transport_services', '=', True)]</field>
+        <field name="view_id" ref="view_tpl_service_order_kanban"/>
+    </record>
+	
+	<record id="action_tpl_unloading_orders" model="ir.actions.act_window">
+        <field name="name">Transport Orders</field>
+        <field name="res_model">tpl.service.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('has_unloading_services', '=', True)]</field>
+        <field name="view_id" ref="view_tpl_service_order_kanban"/>
+    </record>
+	
+	<record id="action_tpl_loading_orders" model="ir.actions.act_window">
+        <field name="name">Transport Orders</field>
+        <field name="res_model">tpl.service.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('has_loading_services', '=', True)]</field>
+        <field name="view_id" ref="view_tpl_service_order_kanban"/>
+    </record>
+
+    <record id="action_tpl_vas_orders" model="ir.actions.act_window">
+        <field name="name">Value Added Services</field>
+        <field name="res_model">tpl.service.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('has_vas_services', '=', True)]</field>
+        <field name="view_id" ref="view_tpl_service_order_kanban"/>
+    </record>
+</odoo>

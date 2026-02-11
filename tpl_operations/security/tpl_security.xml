@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- First create a category -->
+    <record id="module_category_tpl_operations" model="ir.module.category">
+        <field name="name">TPL Operations</field>
+        <field name="description">Third-Party Logistics Operations</field>
+        <field name="sequence">100</field>
+    </record>
+
+    <!-- Then create groups using your category -->
+    <record id="group_tpl_manager" model="res.groups">
+        <field name="name">TPL / Manager</field>
+        <field name="category_id" ref="module_category_tpl_operations"/>
+    </record>
+
+    <record id="group_tpl_user" model="res.groups">
+        <field name="name">TPL / User</field>
+        <field name="category_id" ref="module_category_tpl_operations"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+</odoo>

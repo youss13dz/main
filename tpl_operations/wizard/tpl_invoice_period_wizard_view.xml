@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_tpl_invoice_period_wizard" model="ir.ui.view">
+    <field name="name">tpl.invoice.period.wizard.form</field>
+    <field name="model">tpl.invoice.period.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Select Period for Invoice">
+        <sheet>
+          <group>
+            <group>
+              <field name="start_date"/>
+              <field name="end_date"/>
+            </group>
+            <group>
+              <field name="bill_unbilled_only"/>
+            </group>
+          </group>
+          
+          <group string="Service Selection">
+            <field name="service_order_ids" widget="many2many_tags" 
+                   options="{'no_create': True, 'no_open': True}"
+				   domain="[('job_id', '=', context.get('active_id'))]"/>
+          </group>
+          
+          <group string="Note" invisible ="(bill_unbilled_only == False)">
+            <div class="alert alert-info">
+              <strong>Note:</strong> When "Bill Unbilled Periods Only" is checked, the system will 
+              automatically calculate and bill only the periods that haven't been billed previously 
+              for the selected services.
+            </div>
+          </group>
+        </sheet>
+        
+        <footer>
+          <button name="action_confirm" type="object" string="Create Invoice" class="btn-primary"/>
+          <button string="Cancel" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+</odoo>

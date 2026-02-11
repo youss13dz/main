@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extension de la vue template produit -->
+    <record id="view_product_template_form_extended" model="ir.ui.view">
+        <field name="name">product.template.form.extended</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <!-- Ajouter service_type dans l'onglet Général -->
+            <xpath expr="//field[@name='type']" position="after">
+                <field name="service_type" 
+                       widget="many2one" 
+                       options="{'no_create': True}"
+                       invisible="type != 'service'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

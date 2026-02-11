@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Service Catalog Kanban -->
+    <record id="view_tpl_service_catalog_kanban" model="ir.ui.view">
+        <field name="name">tpl.service.catalog.kanban</field>
+        <field name="model">tpl.service.catalog</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="category">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category"/>
+                <field name="standard_rate"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <strong><field name="name"/></strong>
+                                <div class="o_kanban_record_subtitle"><field name="code"/></div>
+                            </div>
+                            <div><field name="description"/></div>
+                            <div class="o_kanban_record_bottom">
+                                <span t-if="record.standard_rate.raw_value">Rate: <t t-esc="record.standard_rate.raw_value"/></span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_tpl_service_catalog_tree" model="ir.ui.view">
+        <field name="name">tpl.service.catalog.list</field>
+        <field name="model">tpl.service.catalog</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category"/>
+                <field name="standard_rate"/>
+                <field name="uom_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tpl_service_catalog_form" model="ir.ui.view">
+        <field name="name">tpl.service.catalog.form</field>
+        <field name="model">tpl.service.catalog</field>
+        <field name="arch" type="xml">
+            <form string="Service Catalog">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="category"/>
+                        <field name="sequence"/>
+                        <field name="color"/>
+                    </group>
+                    <group>
+                        <field name="standard_rate"/>
+                        <field name="uom_id"/>
+                        <field name="currency_id"/>
+                        <field name="product_id"/>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_tpl_service_catalog" model="ir.actions.act_window">
+        <field name="name">Service Types</field>
+        <field name="res_model">tpl.service.catalog</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+</odoo>
