@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="type_apartment" model="hse.property.type"><field name="name">Apartment</field><field name="category">residential</field><field name="icon">fa-building</field><field name="sequence">0</field></record>
+    <record id="type_studio" model="hse.property.type"><field name="name">Studio</field><field name="category">residential</field><field name="icon">fa-bed</field><field name="sequence">10</field></record>
+    <record id="type_villa" model="hse.property.type"><field name="name">Villa</field><field name="category">residential</field><field name="icon">fa-home</field><field name="sequence">20</field></record>
+    <record id="type_townhouse" model="hse.property.type"><field name="name">Townhouse</field><field name="category">residential</field><field name="icon">fa-home</field><field name="sequence">30</field></record>
+    <record id="type_penthouse" model="hse.property.type"><field name="name">Penthouse</field><field name="category">residential</field><field name="icon">fa-star</field><field name="sequence">40</field></record>
+    <record id="type_duplex" model="hse.property.type"><field name="name">Duplex</field><field name="category">residential</field><field name="icon">fa-clone</field><field name="sequence">50</field></record>
+    <record id="type_staff_accommodation" model="hse.property.type"><field name="name">Staff Accommodation</field><field name="category">residential</field><field name="icon">fa-users</field><field name="sequence">60</field></record>
+    <record id="type_office" model="hse.property.type"><field name="name">Office</field><field name="category">commercial</field><field name="icon">fa-briefcase</field><field name="sequence">70</field></record>
+    <record id="type_shop" model="hse.property.type"><field name="name">Shop / Retail</field><field name="category">commercial</field><field name="icon">fa-shopping-bag</field><field name="sequence">80</field></record>
+    <record id="type_showroom" model="hse.property.type"><field name="name">Showroom</field><field name="category">commercial</field><field name="icon">fa-car</field><field name="sequence">90</field></record>
+    <record id="type_restaurant" model="hse.property.type"><field name="name">Restaurant / F&amp;B</field><field name="category">commercial</field><field name="icon">fa-cutlery</field><field name="sequence">100</field></record>
+    <record id="type_warehouse" model="hse.property.type"><field name="name">Warehouse</field><field name="category">industrial</field><field name="icon">fa-archive</field><field name="sequence">110</field></record>
+    <record id="type_factory" model="hse.property.type"><field name="name">Factory / Workshop</field><field name="category">industrial</field><field name="icon">fa-industry</field><field name="sequence">120</field></record>
+    <record id="type_labour_camp" model="hse.property.type"><field name="name">Labour Camp</field><field name="category">industrial</field><field name="icon">fa-bed</field><field name="sequence">130</field></record>
+    <record id="type_residential_land" model="hse.property.type"><field name="name">Residential Land</field><field name="category">land</field><field name="icon">fa-map</field><field name="sequence">140</field></record>
+    <record id="type_commercial_land" model="hse.property.type"><field name="name">Commercial Land</field><field name="category">land</field><field name="icon">fa-map-o</field><field name="sequence">150</field></record>
+    <record id="amenity_central_ac" model="hse.property.amenity"><field name="name">Central A/C</field><field name="group">indoor</field><field name="icon">fa-snowflake-o</field><field name="sequence">0</field></record>
+    <record id="amenity_built_in_wardrobes" model="hse.property.amenity"><field name="name">Built-in Wardrobes</field><field name="group">indoor</field><field name="icon">fa-archive</field><field name="sequence">10</field></record>
+    <record id="amenity_kitchen_appliances" model="hse.property.amenity"><field name="name">Kitchen Appliances</field><field name="group">indoor</field><field name="icon">fa-cutlery</field><field name="sequence">20</field></record>
+    <record id="amenity_maids_room" model="hse.property.amenity"><field name="name">Maid's Room</field><field name="group">indoor</field><field name="icon">fa-bed</field><field name="sequence">30</field></record>
+    <record id="amenity_study" model="hse.property.amenity"><field name="name">Study Room</field><field name="group">indoor</field><field name="icon">fa-book</field><field name="sequence">40</field></record>
+    <record id="amenity_balcony" model="hse.property.amenity"><field name="name">Balcony</field><field name="group">outdoor</field><field name="icon">fa-sun-o</field><field name="sequence">50</field></record>
+    <record id="amenity_private_garden" model="hse.property.amenity"><field name="name">Private Garden</field><field name="group">outdoor</field><field name="icon">fa-tree</field><field name="sequence">60</field></record>
+    <record id="amenity_private_pool" model="hse.property.amenity"><field name="name">Private Pool</field><field name="group">outdoor</field><field name="icon">fa-tint</field><field name="sequence">70</field></record>
+    <record id="amenity_shared_pool" model="hse.property.amenity"><field name="name">Shared Pool</field><field name="group">building</field><field name="icon">fa-tint</field><field name="sequence">80</field></record>
+    <record id="amenity_gym" model="hse.property.amenity"><field name="name">Gym</field><field name="group">building</field><field name="icon">fa-heartbeat</field><field name="sequence">90</field></record>
+    <record id="amenity_covered_parking" model="hse.property.amenity"><field name="name">Covered Parking</field><field name="group">building</field><field name="icon">fa-car</field><field name="sequence">100</field></record>
+    <record id="amenity_elevator" model="hse.property.amenity"><field name="name">Elevator</field><field name="group">building</field><field name="icon">fa-arrows-v</field><field name="sequence">110</field></record>
+    <record id="amenity_kids_play" model="hse.property.amenity"><field name="name">Children's Play Area</field><field name="group">building</field><field name="icon">fa-child</field><field name="sequence">120</field></record>
+    <record id="amenity_bbq" model="hse.property.amenity"><field name="name">BBQ Area</field><field name="group">outdoor</field><field name="icon">fa-fire</field><field name="sequence">130</field></record>
+    <record id="amenity_wifi" model="hse.property.amenity"><field name="name">High-Speed Internet</field><field name="group">building</field><field name="icon">fa-wifi</field><field name="sequence">140</field></record>
+    <record id="amenity_pets" model="hse.property.amenity"><field name="name">Pets Allowed</field><field name="group">indoor</field><field name="icon">fa-paw</field><field name="sequence">150</field></record>
+    <record id="amenity_concierge" model="hse.property.amenity"><field name="name">Concierge</field><field name="group">building</field><field name="icon">fa-bell</field><field name="sequence">160</field></record>
+    <record id="amenity_laundry" model="hse.property.amenity"><field name="name">Laundry Room</field><field name="group">indoor</field><field name="icon">fa-shower</field><field name="sequence">170</field></record>
+    <record id="amenity_security_24" model="hse.property.amenity"><field name="name">24/7 Security</field><field name="group">security</field><field name="icon">fa-shield</field><field name="sequence">180</field></record>
+    <record id="amenity_cctv" model="hse.property.amenity"><field name="name">CCTV</field><field name="group">security</field><field name="icon">fa-video-camera</field><field name="sequence">190</field></record>
+    <record id="amenity_fire_alarm" model="hse.property.amenity"><field name="name">Fire Alarm</field><field name="group">security</field><field name="icon">fa-fire-extinguisher</field><field name="sequence">200</field></record>
+    <record id="amenity_intercom" model="hse.property.amenity"><field name="name">Video Intercom</field><field name="group">security</field><field name="icon">fa-phone</field><field name="sequence">210</field></record>
+    <record id="nearby_metro" model="hse.property.nearby.type"><field name="name">Metro Station</field><field name="icon">fa-subway</field><field name="sequence">0</field></record>
+    <record id="nearby_bus" model="hse.property.nearby.type"><field name="name">Bus Stop</field><field name="icon">fa-bus</field><field name="sequence">10</field></record>
+    <record id="nearby_school" model="hse.property.nearby.type"><field name="name">School</field><field name="icon">fa-graduation-cap</field><field name="sequence">20</field></record>
+    <record id="nearby_hospital" model="hse.property.nearby.type"><field name="name">Hospital / Clinic</field><field name="icon">fa-hospital-o</field><field name="sequence">30</field></record>
+    <record id="nearby_mall" model="hse.property.nearby.type"><field name="name">Shopping Mall</field><field name="icon">fa-shopping-cart</field><field name="sequence">40</field></record>
+    <record id="nearby_supermarket" model="hse.property.nearby.type"><field name="name">Supermarket</field><field name="icon">fa-shopping-basket</field><field name="sequence">50</field></record>
+    <record id="nearby_mosque" model="hse.property.nearby.type"><field name="name">Mosque</field><field name="icon">fa-moon-o</field><field name="sequence">60</field></record>
+    <record id="nearby_park" model="hse.property.nearby.type"><field name="name">Park</field><field name="icon">fa-tree</field><field name="sequence">70</field></record>
+    <record id="nearby_beach" model="hse.property.nearby.type"><field name="name">Beach</field><field name="icon">fa-life-ring</field><field name="sequence">80</field></record>
+    <record id="nearby_airport" model="hse.property.nearby.type"><field name="name">Airport</field><field name="icon">fa-plane</field><field name="sequence">90</field></record>
+    <record id="nearby_restaurant" model="hse.property.nearby.type"><field name="name">Restaurants</field><field name="icon">fa-cutlery</field><field name="sequence">100</field></record>
+    <record id="nearby_highway" model="hse.property.nearby.type"><field name="name">Highway Access</field><field name="icon">fa-road</field><field name="sequence">110</field></record>
+    <record id="doctype_title_deed" model="hse.document.type"><field name="name">Title Deed</field><field name="applies_to">property</field><field name="has_expiry" eval="False"/><field name="reminder_days">30</field><field name="sequence">0</field></record>
+    <record id="doctype_affection_plan" model="hse.document.type"><field name="name">Affection / Site Plan</field><field name="applies_to">property</field><field name="has_expiry" eval="False"/><field name="reminder_days">30</field><field name="sequence">10</field></record>
+    <record id="doctype_building_insurance" model="hse.document.type"><field name="name">Building Insurance</field><field name="applies_to">property</field><field name="has_expiry" eval="True"/><field name="reminder_days">45</field><field name="sequence">20</field></record>
+    <record id="doctype_noc" model="hse.document.type"><field name="name">NOC</field><field name="applies_to">property</field><field name="has_expiry" eval="True"/><field name="reminder_days">30</field><field name="sequence">30</field></record>
+    <record id="doctype_tenancy_contract" model="hse.document.type"><field name="name">Signed Tenancy Contract</field><field name="applies_to">lease</field><field name="has_expiry" eval="True"/><field name="reminder_days">60</field><field name="sequence">40</field></record>
+    <record id="doctype_registration_cert" model="hse.document.type"><field name="name">Ejari / Tawtheeq Certificate</field><field name="applies_to">lease</field><field name="has_expiry" eval="True"/><field name="reminder_days">60</field><field name="sequence">50</field></record>
+    <record id="doctype_utility_bill" model="hse.document.type"><field name="name">Utility Final Bill / Clearance</field><field name="applies_to">lease</field><field name="has_expiry" eval="False"/><field name="reminder_days">30</field><field name="sequence">60</field></record>
+    <record id="doctype_emirates_id" model="hse.document.type"><field name="name">Emirates ID / National ID</field><field name="applies_to">partner</field><field name="has_expiry" eval="True"/><field name="reminder_days">30</field><field name="sequence">70</field></record>
+    <record id="doctype_passport" model="hse.document.type"><field name="name">Passport</field><field name="applies_to">partner</field><field name="has_expiry" eval="True"/><field name="reminder_days">60</field><field name="sequence">80</field></record>
+    <record id="doctype_visa" model="hse.document.type"><field name="name">Residence Visa</field><field name="applies_to">partner</field><field name="has_expiry" eval="True"/><field name="reminder_days">30</field><field name="sequence">90</field></record>
+    <record id="doctype_trade_license" model="hse.document.type"><field name="name">Trade License</field><field name="applies_to">partner</field><field name="has_expiry" eval="True"/><field name="reminder_days">30</field><field name="sequence">100</field></record>
+    <record id="doctype_poa" model="hse.document.type"><field name="name">Power of Attorney</field><field name="applies_to">any</field><field name="has_expiry" eval="True"/><field name="reminder_days">30</field><field name="sequence">110</field></record>
+    <record id="maint_cat_ac" model="hse.maintenance.category"><field name="name">Air Conditioning / HVAC</field><field name="icon">fa-snowflake-o</field><field name="sla_hours">24</field><field name="sequence">0</field></record>
+    <record id="maint_cat_plumbing" model="hse.maintenance.category"><field name="name">Plumbing</field><field name="icon">fa-tint</field><field name="sla_hours">24</field><field name="sequence">10</field></record>
+    <record id="maint_cat_electrical" model="hse.maintenance.category"><field name="name">Electrical</field><field name="icon">fa-bolt</field><field name="sla_hours">24</field><field name="sequence">20</field></record>
+    <record id="maint_cat_civil" model="hse.maintenance.category"><field name="name">Civil &amp; Carpentry</field><field name="icon">fa-gavel</field><field name="sla_hours">72</field><field name="sequence">30</field></record>
+    <record id="maint_cat_painting" model="hse.maintenance.category"><field name="name">Painting</field><field name="icon">fa-paint-brush</field><field name="sla_hours">120</field><field name="sequence">40</field></record>
+    <record id="maint_cat_appliances" model="hse.maintenance.category"><field name="name">Appliances</field><field name="icon">fa-cogs</field><field name="sla_hours">48</field><field name="sequence">50</field></record>
+    <record id="maint_cat_pest" model="hse.maintenance.category"><field name="name">Pest Control</field><field name="icon">fa-bug</field><field name="sla_hours">48</field><field name="sequence">60</field></record>
+    <record id="maint_cat_cleaning" model="hse.maintenance.category"><field name="name">Cleaning</field><field name="icon">fa-trash</field><field name="sla_hours">48</field><field name="sequence">70</field></record>
+    <record id="maint_cat_locks" model="hse.maintenance.category"><field name="name">Doors &amp; Locks</field><field name="icon">fa-key</field><field name="sla_hours">24</field><field name="sequence">80</field></record>
+    <record id="maint_cat_lifts" model="hse.maintenance.category"><field name="name">Lifts &amp; Escalators</field><field name="icon">fa-arrows-v</field><field name="sla_hours">8</field><field name="sequence">90</field></record>
+    <record id="maint_cat_fire" model="hse.maintenance.category"><field name="name">Fire &amp; Life Safety</field><field name="icon">fa-fire-extinguisher</field><field name="sla_hours">8</field><field name="sequence">100</field></record>
+    <record id="maint_cat_other" model="hse.maintenance.category"><field name="name">Other</field><field name="icon">fa-wrench</field><field name="sla_hours">72</field><field name="sequence">110</field></record>
+    <record id="payment_plan_ready" model="hse.payment.plan">
+        <field name="name">Ready Property - 10% / 90% on Transfer</field>
+        <field name="company_id" eval="False"/>
+        <field name="line_ids" eval="[(0, 0, {'name': 'Down payment', 'percent': 10, 'due_type': 'booking', 'sequence': 1}),
+                                      (0, 0, {'name': 'Balance on transfer', 'percent': 90, 'due_type': 'handover', 'sequence': 2})]"/>
+    </record>
+    <record id="payment_plan_offplan_6040" model="hse.payment.plan">
+        <field name="name">Off-Plan 60/40</field>
+        <field name="company_id" eval="False"/>
+        <field name="line_ids" eval="[(0, 0, {'name': 'Booking', 'percent': 10, 'due_type': 'booking', 'sequence': 1}),
+                                      (0, 0, {'name': 'During construction', 'percent': 50, 'due_type': 'months', 'months': 3, 'repeat': 5, 'sequence': 2}),
+                                      (0, 0, {'name': 'On handover', 'percent': 40, 'due_type': 'handover', 'sequence': 3})]"/>
+    </record>
+    <record id="payment_plan_post_handover" model="hse.payment.plan">
+        <field name="name">Post-Handover 50/50 (24 months)</field>
+        <field name="company_id" eval="False"/>
+        <field name="line_ids" eval="[(0, 0, {'name': 'Booking', 'percent': 20, 'due_type': 'booking', 'sequence': 1}),
+                                      (0, 0, {'name': 'During construction', 'percent': 30, 'due_type': 'months', 'months': 6, 'repeat': 3, 'sequence': 2}),
+                                      (0, 0, {'name': 'Post-handover', 'percent': 50, 'due_type': 'handover', 'repeat': 24, 'sequence': 3})]"/>
+    </record>
+</odoo>

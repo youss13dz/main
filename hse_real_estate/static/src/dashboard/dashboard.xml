@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="hse_real_estate.Dashboard">
+        <div class="o_action o_re_dashboard">
+            <Layout display="{ controlPanel: {} }">
+                <t t-set-slot="control-panel-always-buttons">
+                    <button class="btn btn-secondary" t-on-click="() => this.load()" title="Refresh">
+                        <i class="fa fa-refresh"/> Refresh
+                    </button>
+                </t>
+                <div class="o_re_dash_body container-fluid py-3" t-if="state.data">
+                    <t t-set="k" t-value="state.data.kpi"/>
+                    <!-- KPI row -->
+                    <div class="o_re_kpis">
+                        <button class="o_re_kpi" t-on-click="() => this.openProperties()">
+                            <span class="o_re_kpi_label">Properties</span>
+                            <span class="o_re_kpi_value" t-esc="k.properties"/>
+                            <span class="o_re_kpi_sub"><t t-esc="k.available"/> vacant · <t t-esc="k.reserved"/> reserved</span>
+                        </button>
+                        <button class="o_re_kpi" t-on-click="() => this.openLeases()">
+                            <span class="o_re_kpi_label">Annual Rent Roll</span>
+                            <span class="o_re_kpi_value" t-esc="money(k.rent_roll)"/>
+                            <span class="o_re_kpi_sub"><t t-esc="k.active_leases"/> active contracts</span>
+                        </button>
+                        <button class="o_re_kpi" t-on-click="() => this.openAction('hse_real_estate.action_hse_lease_installment')">
+                            <span class="o_re_kpi_label">Due This Month</span>
+                            <span class="o_re_kpi_value" t-esc="money(k.due_month)"/>
+                            <span class="o_re_kpi_sub"><t t-esc="money(k.collected_month)"/> collected</span>
+                        </button>
+                        <button class="o_re_kpi" t-att-class="{'o_re_kpi_alert': k.overdue_count}" t-on-click="() => this.openOverdue()">
+                            <span class="o_re_kpi_label">Overdue Rent</span>
+                            <span class="o_re_kpi_value" t-esc="money(k.overdue_amount)"/>
+                            <span class="o_re_kpi_sub"><t t-esc="k.overdue_count"/> instalment(s)</span>
+                        </button>
+                        <button class="o_re_kpi" t-att-class="{'o_re_kpi_warn': k.expiring_count}" t-on-click="() => this.openExpiring()">
+                            <span class="o_re_kpi_label">Expiring ≤ 90 days</span>
+                            <span class="o_re_kpi_value" t-esc="k.expiring_count"/>
+                            <span class="o_re_kpi_sub">contracts to renew</span>
+                        </button>
+                        <button class="o_re_kpi" t-on-click="() => this.openCheques()">
+                            <span class="o_re_kpi_label">Cheques This Week</span>
+                            <span class="o_re_kpi_value" t-esc="k.cheques_count"/>
+                            <span class="o_re_kpi_sub"><t t-esc="money(k.cheques_amount)"/> to deposit</span>
+                        </button>
+                        <button class="o_re_kpi" t-att-class="{'o_re_kpi_alert': k.maintenance_urgent}" t-on-click="() => this.openMaintenance()">
+                            <span class="o_re_kpi_label">Open Maintenance</span>
+                            <span class="o_re_kpi_value" t-esc="k.maintenance_open"/>
+                            <span class="o_re_kpi_sub"><t t-esc="k.maintenance_urgent"/> high / urgent</span>
+                        </button>
+                        <button class="o_re_kpi" t-on-click="() => this.openSales()">
+                            <span class="o_re_kpi_label">Sales in Progress</span>
+                            <span class="o_re_kpi_value" t-esc="k.sales_open"/>
+                            <span class="o_re_kpi_sub"><t t-esc="money(k.sales_value)"/> value</span>
+                        </button>
+                    </div>
+
+                    <div class="row g-3 mt-1">
+                        <!-- Occupancy -->
+                        <div class="col-lg-4">
+                            <div class="o_re_panel h-100">
+                                <h5 class="o_re_panel_title">Occupancy</h5>
+                                <div class="d-flex align-items-center gap-4">
+                                    <div class="o_re_donut" t-att-style="occupancyStyle">
+                                        <div class="o_re_donut_hole">
+                                            <strong><t t-esc="k.occupancy"/>%</strong>
+                                            <small>occupied</small>
+                                        </div>
+                                    </div>
+                                    <ul class="list-unstyled o_re_legend mb-0">
+                                        <li t-on-click="() => this.openProperties('rented')"><span class="o_re_dot o_re_dot_rented"/>Rented <b t-esc="k.rented"/></li>
+                                        <li t-on-click="() => this.openProperties('available')"><span class="o_re_dot o_re_dot_available"/>Vacant <b t-esc="k.available"/></li>
+                                        <li t-on-click="() => this.openProperties('reserved')"><span class="o_re_dot o_re_dot_reserved"/>Reserved <b t-esc="k.reserved"/></li>
+                                        <li t-on-click="() => this.openProperties('unavailable')"><span class="o_re_dot o_re_dot_unavailable"/>Unavailable <b t-esc="k.unavailable"/></li>
+                                        <li t-on-click="() => this.openProperties('sold')"><span class="o_re_dot o_re_dot_sold"/>Sold <b t-esc="k.sold"/></li>
+                                    </ul>
+                                </div>
+                                <h6 class="mt-4 mb-2 text-muted">By building</h6>
+                                <div t-if="!state.data.occupancy_by_project.length" class="text-muted small">No building yet.</div>
+                                <div t-foreach="state.data.occupancy_by_project" t-as="p" t-key="p.id" class="o_re_bar_row" t-on-click="() => this.openProject(p.id)">
+                                    <div class="d-flex justify-content-between small">
+                                        <span class="text-truncate" t-esc="p.name"/>
+                                        <span><t t-esc="p.rented"/>/<t t-esc="p.units"/> · <t t-esc="p.rate"/>%</span>
+                                    </div>
+                                    <div class="o_re_bar"><div class="o_re_bar_fill" t-att-style="barStyle(p.rate)"/></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Expiring -->
+                        <div class="col-lg-8">
+                            <div class="o_re_panel h-100">
+                                <h5 class="o_re_panel_title">Contracts expiring in the next 90 days</h5>
+                                <div t-if="!state.data.expiring.length" class="o_re_empty">No contract expiring soon.</div>
+                                <table t-else="" class="table table-sm table-hover mb-0 o_re_table">
+                                    <thead><tr><th>Contract</th><th>Property</th><th>Tenant</th><th>Ends</th><th class="text-end">Annual Rent</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="state.data.expiring" t-as="l" t-key="l.id" t-on-click="() => this.openRecord('hse.lease', l.id)">
+                                            <td t-esc="l.name"/>
+                                            <td class="text-truncate" t-esc="l.property"/>
+                                            <td t-esc="l.tenant"/>
+                                            <td><span t-esc="l.date_end"/> <span class="badge" t-att-class="l.days &lt;= 30 ? 'text-bg-danger' : 'text-bg-warning'"><t t-esc="l.days"/> d</span></td>
+                                            <td class="text-end" t-esc="money(l.rent, false)"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Overdue -->
+                        <div class="col-lg-6">
+                            <div class="o_re_panel h-100">
+                                <h5 class="o_re_panel_title">Overdue rent</h5>
+                                <div t-if="!state.data.overdue.length" class="o_re_empty">Nothing overdue. </div>
+                                <table t-else="" class="table table-sm table-hover mb-0 o_re_table">
+                                    <thead><tr><th>Tenant</th><th>Property</th><th>Due</th><th class="text-end">Balance</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="state.data.overdue" t-as="i" t-key="i.id" t-on-click="() => this.openRecord('hse.lease.installment', i.id)">
+                                            <td t-esc="i.tenant"/>
+                                            <td class="text-truncate" t-esc="i.property"/>
+                                            <td><span t-esc="i.due_date"/> <span class="badge text-bg-danger"><t t-esc="i.days"/> d</span></td>
+                                            <td class="text-end" t-esc="money(i.amount, false)"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- Cheques -->
+                        <div class="col-lg-6">
+                            <div class="o_re_panel h-100">
+                                <h5 class="o_re_panel_title">Cheques to deposit (next 7 days)</h5>
+                                <div t-if="!state.data.cheques.length" class="o_re_empty">No cheque due this week.</div>
+                                <table t-else="" class="table table-sm table-hover mb-0 o_re_table">
+                                    <thead><tr><th>Cheque</th><th>Drawer</th><th>Date</th><th class="text-end">Amount</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="state.data.cheques" t-as="c" t-key="c.id" t-on-click="() => this.openRecord('hse.cheque', c.id)">
+                                            <td><t t-esc="c.name"/> <small class="text-muted" t-esc="c.bank"/></td>
+                                            <td t-esc="c.partner"/>
+                                            <td><span t-esc="c.date"/> <span t-if="c.late" class="badge text-bg-danger">late</span></td>
+                                            <td class="text-end" t-esc="money(c.amount, false)"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div t-elif="state.loading" class="p-5 text-center text-muted"><i class="fa fa-spinner fa-spin"/> Loading…</div>
+            </Layout>
+        </div>
+    </t>
+</templates>

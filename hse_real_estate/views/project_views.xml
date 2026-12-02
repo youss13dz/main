@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hse_property_project_form" model="ir.ui.view">
+        <field name="name">hse.property.project.form</field>
+        <field name="model">hse.property.project</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_units_wizard" type="object" string="Generate Units" class="btn-primary"/>
+                    <button name="action_create_analytic_account" type="object" string="Create Analytic Account"
+                            invisible="analytic_account_id" groups="analytic.group_analytic_accounting"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_units" type="object" class="oe_stat_button" icon="fa-th-large">
+                            <field name="unit_count" widget="statinfo" string="Units"/>
+                        </button>
+                        <button name="action_view_units" type="object" class="oe_stat_button" icon="fa-pie-chart">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="occupancy_rate" widget="float" digits="[16,1]" nolabel="1"/> %</span>
+                                <span class="o_stat_text">Occupancy</span>
+                            </div>
+                        </button>
+                        <button name="action_view_leases" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="lease_count" widget="statinfo" string="Active Leases"/>
+                        </button>
+                        <button name="action_view_maintenance" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <field name="maintenance_count" widget="statinfo" string="Open Requests"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Marina Heights Tower"/></h1>
+                        <field name="code" placeholder="Code" class="o_text_overflow"/>
+                    </div>
+                    <group>
+                        <group string="General">
+                            <field name="project_type"/>
+                            <field name="construction_status"/>
+                            <field name="completion_date" invisible="construction_status == 'ready'"/>
+                            <field name="year_built" invisible="construction_status != 'ready'" options="{'format': false}"/>
+                            <field name="total_floors"/>
+                            <field name="developer_id"/>
+                            <field name="owner_id"/>
+                            <field name="manager_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Location">
+                            <label for="street" string="Address"/>
+                            <div class="o_address_format">
+                                <field name="street" placeholder="Street..." class="o_address_street"/>
+                                <field name="street2" placeholder="Street 2..." class="o_address_street"/>
+                                <field name="area_name" placeholder="District / Area" class="o_address_street"/>
+                                <field name="city" placeholder="City" class="o_address_city"/>
+                                <field name="state_id" class="o_address_state" placeholder="State / Emirate" options="{'no_open': True, 'no_quick_create': True}"/>
+                                <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                                <field name="country_id" placeholder="Country" class="o_address_country" options="{'no_open': True, 'no_create': True}"/>
+                            </div>
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                            <field name="plot_number"/>
+                            <field name="makani_number"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Figures">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="available_count"/>
+                            <field name="rented_count"/>
+                            <field name="sold_count"/>
+                            <field name="annual_rent_roll"/>
+                        </group>
+                        <group string="Accounting">
+                            <field name="analytic_account_id" groups="analytic.group_analytic_accounting"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Units" name="units">
+                            <field name="property_ids" context="{'default_project_id': id}">
+                                <list decoration-success="state == 'available'" decoration-info="state == 'rented'"
+                                      decoration-muted="state in ('sold', 'draft')">
+                                    <field name="reference"/>
+                                    <field name="unit_number"/>
+                                    <field name="floor"/>
+                                    <field name="type_id"/>
+                                    <field name="bedrooms"/>
+                                    <field name="built_up_area"/>
+                                    <field name="rent_amount"/>
+                                    <field name="current_tenant_id"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'available'"
+                                           decoration-info="state == 'rented'" decoration-warning="state == 'reserved'"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Amenities" name="amenities">
+                            <field name="amenity_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Describe the building, community, access, services..."/>
+                        </page>
+                        <page string="Documents" name="documents">
+                            <field name="document_ids" context="{'default_project_id': id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="document_type_id"/>
+                                    <field name="number"/>
+                                    <field name="expiry_date"/>
+                                    <field name="state" widget="badge" decoration-danger="state == 'expired'" decoration-warning="state == 'expiring'" decoration-success="state == 'valid'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hse_property_project_list" model="ir.ui.view">
+        <field name="name">hse.property.project.list</field>
+        <field name="model">hse.property.project</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="project_type"/>
+                <field name="city"/>
+                <field name="unit_count"/>
+                <field name="available_count"/>
+                <field name="rented_count"/>
+                <field name="occupancy_rate" widget="progressbar"/>
+                <field name="annual_rent_roll" sum="Total"/>
+                <field name="manager_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hse_property_project_kanban" model="ir.ui.view">
+        <field name="name">hse.property.project.kanban</field>
+        <field name="model">hse.property.project</field>
+        <field name="arch" type="xml">
+            <kanban sample="1">
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="me-2">
+                            <field name="image_128" widget="image" options="{'img_class': 'object-fit-cover rounded'}"/>
+                        </aside>
+                        <main>
+                            <field name="name" class="fw-bold fs-5"/>
+                            <div class="text-muted">
+                                <field name="project_type"/> <t t-if="record.city.raw_value">· <field name="city"/></t>
+                            </div>
+                            <div class="d-flex gap-3 mt-2 small">
+                                <span><i class="fa fa-th-large me-1" title="Units"/><field name="unit_count"/> units</span>
+                                <span class="text-success"><i class="fa fa-check me-1" title="Vacant"/><field name="available_count"/> vacant</span>
+                            </div>
+                            <field name="occupancy_rate" widget="progressbar" class="mt-2"/>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hse_property_project_search" model="ir.ui.view">
+        <field name="name">hse.property.project.search</field>
+        <field name="model">hse.property.project</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="city"/>
+                <field name="owner_id"/>
+                <field name="manager_id"/>
+                <filter name="ready" string="Ready" domain="[('construction_status', '=', 'ready')]"/>
+                <filter name="off_plan" string="Off-Plan / Under Construction" domain="[('construction_status', '!=', 'ready')]"/>
+                <separator/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'project_type'}"/>
+                    <filter name="group_city" string="City" context="{'group_by': 'city'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hse_property_project" model="ir.actions.act_window">
+        <field name="name">Buildings &amp; Projects</field>
+        <field name="res_model">hse.property.project</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first building or project</p>
+            <p>Group units under a building, tower, compound or development. Use <b>Generate Units</b> to create all
+                apartments of a tower in one go.</p>
+        </field>
+    </record>
+</odoo>

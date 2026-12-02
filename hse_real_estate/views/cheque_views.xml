@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hse_cheque_form" model="ir.ui.view">
+        <field name="name">hse.cheque.form</field>
+        <field name="model">hse.cheque</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_deposit" type="object" string="Deposit" class="btn-primary" invisible="state != 'received'"/>
+                    <button name="action_clear" type="object" string="Mark Cleared" class="btn-primary" invisible="state != 'deposited'"/>
+                    <button name="action_open_bounce_wizard" type="object" string="Bounced" invisible="state not in ('deposited', 'cleared')"/>
+                    <button name="action_replace" type="object" string="Register Replacement" class="btn-primary" invisible="state != 'bounced'"/>
+                    <button name="action_return" type="object" string="Return to Drawer" invisible="state not in ('received', 'bounced')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('received', 'deposited')"/>
+                    <button name="action_reset" type="object" string="Reset" invisible="state not in ('cancel', 'returned')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="received,deposited,cleared"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Bounced" bg_color="text-bg-danger" invisible="state != 'bounced'"/>
+                    <widget name="web_ribbon" title="Cleared" bg_color="text-bg-success" invisible="state != 'cleared'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="state not in ('received',)" placeholder="Cheque number"/></h1>
+                    </div>
+                    <group>
+                        <group string="Cheque">
+                            <field name="partner_id" readonly="state != 'received'"/>
+                            <field name="drawer_name"/>
+                            <field name="bank_id" readonly="state != 'received'"/>
+                            <field name="amount" readonly="state != 'received'"/>
+                            <field name="cheque_date" readonly="state != 'received'"/>
+                            <field name="received_date"/>
+                            <field name="journal_id" readonly="state not in ('received', 'deposited')"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Allocation">
+                            <field name="lease_id" readonly="state != 'received'"/>
+                            <field name="installment_id" readonly="state != 'received'" invisible="not lease_id"/>
+                            <field name="sale_installment_id" readonly="state != 'received'" invisible="lease_id"/>
+                            <field name="property_id"/>
+                            <field name="invoice_id"/>
+                            <field name="payment_id" invisible="not payment_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Tracking">
+                            <field name="deposit_date"/>
+                            <field name="clear_date" invisible="not clear_date"/>
+                            <field name="bounce_date" invisible="not bounce_date"/>
+                            <field name="bounce_reason" invisible="not bounce_reason"/>
+                            <field name="bounce_fee_move_id" invisible="not bounce_fee_move_id"/>
+                        </group>
+                        <group string="Replacement" invisible="not replaced_cheque_id and not replacement_cheque_id">
+                            <field name="replaced_cheque_id" invisible="not replaced_cheque_id"/>
+                            <field name="replacement_cheque_id" invisible="not replacement_cheque_id"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hse_cheque_list" model="ir.ui.view">
+        <field name="name">hse.cheque.list</field>
+        <field name="model">hse.cheque</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'bounced'" decoration-success="state == 'cleared'"
+                  decoration-warning="is_due" decoration-muted="state in ('replaced', 'returned', 'cancel')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="bank_id"/>
+                <field name="cheque_date"/>
+                <field name="amount" sum="Total"/>
+                <field name="lease_id" optional="show"/>
+                <field name="property_id" optional="show"/>
+                <field name="journal_id" optional="hide"/>
+                <field name="deposit_date" optional="hide"/>
+                <field name="is_due" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-success="state == 'cleared'" decoration-info="state == 'deposited'"
+                       decoration-danger="state == 'bounced'" decoration-warning="state == 'received'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <button name="action_deposit" type="object" string="Deposit" class="btn-link" invisible="state != 'received'"/>
+                <button name="action_clear" type="object" string="Cleared" class="btn-link" invisible="state != 'deposited'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hse_cheque_kanban" model="ir.ui.view">
+        <field name="name">hse.cheque.kanban</field>
+        <field name="model">hse.cheque</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false" sample="1">
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex">
+                            <field name="name" class="fw-bold"/>
+                            <field name="amount" widget="monetary" class="ms-auto fw-bold"/>
+                        </div>
+                        <field name="partner_id"/>
+                        <div class="text-muted small"><field name="bank_id"/> · <field name="cheque_date"/></div>
+                        <field name="property_id" class="small text-truncate"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hse_cheque_calendar" model="ir.ui.view">
+        <field name="name">hse.cheque.calendar</field>
+        <field name="model">hse.cheque</field>
+        <field name="arch" type="xml">
+            <calendar string="Cheques" date_start="cheque_date" color="state" mode="month" quick_create="0" event_open_popup="1">
+                <field name="partner_id"/>
+                <field name="amount"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_hse_cheque_pivot" model="ir.ui.view">
+        <field name="name">hse.cheque.pivot</field>
+        <field name="model">hse.cheque</field>
+        <field name="arch" type="xml">
+            <pivot string="Cheques" sample="1">
+                <field name="cheque_date" interval="month" type="col"/>
+                <field name="state" type="row"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_hse_cheque_search" model="ir.ui.view">
+        <field name="name">hse.cheque.search</field>
+        <field name="model">hse.cheque</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="lease_id"/>
+                <field name="property_id"/>
+                <field name="bank_id"/>
+                <filter name="due" string="Due for Deposit" domain="[('is_due', '=', True)]"/>
+                <filter name="in_hand" string="In Hand" domain="[('state', '=', 'received')]"/>
+                <filter name="deposited" string="Deposited" domain="[('state', '=', 'deposited')]"/>
+                <filter name="cleared" string="Cleared" domain="[('state', '=', 'cleared')]"/>
+                <filter name="bounced" string="Bounced" domain="[('state', '=', 'bounced')]"/>
+                <separator/>
+                <filter name="cheque_date" string="Cheque Date" date="cheque_date"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_bank" string="Bank" context="{'group_by': 'bank_id'}"/>
+                    <filter name="group_month" string="Cheque Month" context="{'group_by': 'cheque_date:month'}"/>
+                    <filter name="group_partner" string="Drawer" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hse_cheque" model="ir.actions.act_window">
+        <field name="name">Cheques (PDC)</field>
+        <field name="res_model">hse.cheque</field>
+        <field name="view_mode">list,kanban,calendar,pivot,form</field>
+        <field name="context">{'search_default_in_hand': 1, 'search_default_deposited': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register post-dated cheques</p>
+            <p>Use <b>Register Cheques</b> on a tenancy contract to record all cheques at signing. Clearing a cheque
+                registers the payment on the matching rent invoice.</p>
+        </field>
+    </record>
+
+    <record id="action_server_cheque_deposit" model="ir.actions.server">
+        <field name="name">Deposit Cheques</field>
+        <field name="model_id" ref="model_hse_cheque"/>
+        <field name="binding_model_id" ref="model_hse_cheque"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.filtered(lambda c: c.state == 'received').action_deposit()</field>
+    </record>
+    <record id="action_server_cheque_clear" model="ir.actions.server">
+        <field name="name">Mark Cheques Cleared</field>
+        <field name="model_id" ref="model_hse_cheque"/>
+        <field name="binding_model_id" ref="model_hse_cheque"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.filtered(lambda c: c.state == 'deposited').action_clear()</field>
+    </record>
+</odoo>

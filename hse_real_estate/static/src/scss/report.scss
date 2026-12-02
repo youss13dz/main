@@ -1,0 +1,67 @@
+.o_re_report {
+    font-size: 0.92rem;
+
+    .o_re_title {
+        margin-bottom: 2px;
+        font-weight: 600;
+    }
+
+    .o_re_subtitle {
+        color: #6c757d;
+        margin-bottom: 8px;
+    }
+
+    .o_re_section {
+        margin-top: 18px;
+        padding-bottom: 4px;
+        border-bottom: 2px solid #1f7a8c;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .o_re_kv th {
+        width: 18%;
+        background: #f4f6f8;
+        font-weight: 600;
+    }
+
+    .o_re_schedule thead th {
+        background: #1f7a8c;
+        color: #fff;
+    }
+
+    .o_re_party {
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 8px 10px;
+        min-height: 110px;
+
+        .o_re_party_role {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: #6c757d;
+        }
+    }
+
+    .o_re_terms {
+        font-size: 0.82rem;
+    }
+
+    .o_re_blank_box {
+        height: 90px;
+        border: 1px dashed #adb5bd;
+    }
+
+    .o_re_signatures {
+        margin-top: 50px;
+        page-break-inside: avoid;
+    }
+
+    .o_re_sign_line {
+        border-bottom: 1px solid #343a40;
+        height: 40px;
+        margin-bottom: 4px;
+        width: 85%;
+    }
+}

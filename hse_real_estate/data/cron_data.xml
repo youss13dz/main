@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_lease_lifecycle" model="ir.cron">
+        <field name="name">Real Estate: contract lifecycle (activate, expire, renewal reminders)</field>
+        <field name="model_id" ref="model_hse_lease"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_lease_lifecycle()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=1, minute=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="ir_cron_rent_invoicing" model="ir.cron">
+        <field name="name">Real Estate: generate rent invoices</field>
+        <field name="model_id" ref="model_hse_lease"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_rent_invoicing()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=2, minute=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="ir_cron_sale_invoicing" model="ir.cron">
+        <field name="name">Real Estate: generate sale instalment invoices</field>
+        <field name="model_id" ref="model_hse_property_sale_installment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_sale_invoicing()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=2, minute=15) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="ir_cron_overdue_followup" model="ir.cron">
+        <field name="name">Real Estate: overdue rent reminders and late fees</field>
+        <field name="model_id" ref="model_hse_lease_installment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_overdue_followup()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=7, minute=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="ir_cron_cheque_reminders" model="ir.cron">
+        <field name="name">Real Estate: cheques to deposit</field>
+        <field name="model_id" ref="model_hse_cheque"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_cheque_reminders()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=6, minute=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="ir_cron_document_expiry" model="ir.cron">
+        <field name="name">Real Estate: document expiry reminders</field>
+        <field name="model_id" ref="model_hse_property_document"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_document_expiry()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=6, minute=30) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+</odoo>

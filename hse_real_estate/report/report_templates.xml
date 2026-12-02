@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Shared blocks ============ -->
+    <template id="report_property_block">
+        <table class="table table-sm o_re_kv">
+            <tr><th>Property</th><td><span t-out="prop.display_name"/></td>
+                <th>Type</th><td><span t-out="prop.type_id.name"/></td></tr>
+            <tr><th>Building / Project</th><td><span t-out="prop.project_id.name or '-'"/></td>
+                <th>Unit / Floor</th><td><span t-out="prop.unit_number or '-'"/> / <span t-out="prop.floor or '-'"/></td></tr>
+            <tr><th>Address</th><td colspan="3"><span t-out="prop.full_address or '-'"/></td></tr>
+            <tr><th>Built-up Area</th><td><span t-out="prop.built_up_area" t-options="{'widget': 'float', 'precision': 0}"/> <span t-field="prop.area_unit"/></td>
+                <th>Bedrooms / Baths</th><td><t t-if="prop.is_studio">Studio</t><t t-else=""><span t-out="prop.bedrooms"/></t> / <span t-out="prop.bathrooms"/></td></tr>
+            <tr t-if="prop.title_deed_number or prop.premise_number or prop.plot_number">
+                <th>Title Deed / Plot</th><td><span t-out="prop.title_deed_number or '-'"/> / <span t-out="prop.plot_number or '-'"/></td>
+                <th>Utility Premise No.</th><td><span t-out="prop.premise_number or '-'"/></td></tr>
+        </table>
+    </template>
+
+    <template id="report_party_block">
+        <div class="o_re_party">
+            <div class="o_re_party_role" t-out="role"/>
+            <strong t-out="partner.name"/>
+            <div t-if="partner.re_id_number">ID: <span t-out="partner.re_id_number"/></div>
+            <div t-if="partner.re_trade_license">Trade License: <span t-out="partner.re_trade_license"/></div>
+            <div t-if="partner.re_nationality_id">Nationality: <span t-out="partner.re_nationality_id.name"/></div>
+            <div t-if="partner.phone"><span t-out="partner.phone"/></div>
+            <div t-if="partner.email"><span t-out="partner.email"/></div>
+        </div>
+    </template>
+
+    <!-- ============ Tenancy contract ============ -->
+    <template id="report_lease_contract_document">
+        <t t-call="web.external_layout">
+            <t t-set="lease" t-value="lease.with_context(lang=lease.tenant_id.lang)"/>
+            <t t-set="prop" t-value="lease.property_id"/>
+            <div class="page o_re_report">
+                <h2 class="o_re_title">Tenancy Contract <span t-field="lease.name"/></h2>
+                <div class="o_re_subtitle">
+                    <span t-field="lease.lease_type"/> lease ·
+                    Signed on <span t-field="lease.date_signed"/>
+                    <t t-if="lease.registration_number"> · <span t-field="lease.registration_system"/> No. <span t-field="lease.registration_number"/></t>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <t t-call="hse_real_estate.report_party_block">
+                            <t t-set="role">Landlord / Owner</t>
+                            <t t-set="partner" t-value="lease.owner_id or lease.company_id.partner_id"/>
+                        </t>
+                    </div>
+                    <div class="col-6">
+                        <t t-call="hse_real_estate.report_party_block">
+                            <t t-set="role">Tenant</t>
+                            <t t-set="partner" t-value="lease.tenant_id"/>
+                        </t>
+                    </div>
+                </div>
+
+                <h5 class="o_re_section">Premises</h5>
+                <t t-call="hse_real_estate.report_property_block"/>
+                <p t-if="lease.business_activity"><strong>Permitted use:</strong> <span t-field="lease.business_activity"/></p>
+                <p t-if="lease.occupant_count"><strong>Number of occupants:</strong> <span t-field="lease.occupant_count"/></p>
+
+                <h5 class="o_re_section">Term &amp; Rent</h5>
+                <table class="table table-sm o_re_kv">
+                    <tr><th>Start Date</th><td><span t-field="lease.date_start"/></td>
+                        <th>End Date</th><td><span t-field="lease.date_end"/></td></tr>
+                    <tr><th>Annual Rent</th><td><span t-field="lease.annual_rent"/></td>
+                        <th>Total Rent (term)</th><td><span t-field="lease.contract_value"/></td></tr>
+                    <tr><th>Payment</th><td><span t-field="lease.payment_frequency"/> · <span t-field="lease.payment_method"/></td>
+                        <th>Security Deposit</th><td><span t-field="lease.deposit_amount"/></td></tr>
+                    <tr><th>Notice Period</th><td><span t-field="lease.notice_period_days"/> days</td>
+                        <th>Agent</th><td><span t-out="lease.broker_id.name or '-'"/></td></tr>
+                </table>
+
+                <t t-if="lease.charge_ids">
+                    <h5 class="o_re_section">Additional Charges</h5>
+                    <table class="table table-sm">
+                        <thead><tr><th>Description</th><th>Frequency</th><th class="text-end">Amount</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="lease.charge_ids" t-as="charge">
+                                <td t-out="charge.name"/>
+                                <td><span t-field="charge.frequency"/></td>
+                                <td class="text-end"><span t-field="charge.amount"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <h5 class="o_re_section">Payment Schedule</h5>
+                <table class="table table-sm o_re_schedule">
+                    <thead><tr><th>#</th><th>Period</th><th>Due Date</th><th>Cheque</th><th class="text-end">Amount excl. tax</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="lease.installment_ids.filtered(lambda i: i.state != 'cancel')" t-as="inst">
+                            <td t-out="inst.name"/>
+                            <td><span t-field="inst.period_start"/> - <span t-field="inst.period_end"/></td>
+                            <td><span t-field="inst.due_date"/></td>
+                            <td><t t-if="inst.cheque_id"><span t-out="inst.cheque_id.name"/> <small t-out="inst.cheque_id.bank_id.name or ''"/></t></td>
+                            <td class="text-end"><span t-field="inst.total_amount"/></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="4" class="text-end"><strong>Total</strong></td>
+                            <td class="text-end"><strong t-out="sum(lease.installment_ids.filtered(lambda i: i.state != 'cancel').mapped('total_amount'))" t-options="{'widget': 'monetary', 'display_currency': lease.currency_id}"/></td></tr>
+                    </tfoot>
+                </table>
+
+                <div t-if="lease.terms" class="o_re_terms" style="page-break-before: auto;">
+                    <h5 class="o_re_section">Terms &amp; Conditions</h5>
+                    <div t-field="lease.terms"/>
+                </div>
+
+                <div class="row o_re_signatures">
+                    <div class="col-6"><div class="o_re_sign_line"/>Landlord / Authorised Signatory</div>
+                    <div class="col-6"><div class="o_re_sign_line"/>Tenant</div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_lease_contract">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="lease">
+                <t t-call="hse_real_estate.report_lease_contract_document" t-lang="lease.tenant_id.lang"/>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============ Statement of account ============ -->
+    <template id="report_lease_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="lease">
+                <t t-call="web.external_layout">
+                    <div class="page o_re_report">
+                        <h2 class="o_re_title">Statement of Account</h2>
+                        <div class="o_re_subtitle"><span t-field="lease.name"/> · <span t-out="lease.property_id.display_name"/></div>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <t t-call="hse_real_estate.report_party_block">
+                                    <t t-set="role">Tenant</t>
+                                    <t t-set="partner" t-value="lease.tenant_id"/>
+                                </t>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm o_re_kv">
+                                    <tr><th>Term</th><td><span t-field="lease.date_start"/> - <span t-field="lease.date_end"/></td></tr>
+                                    <tr><th>Invoiced</th><td><span t-field="lease.amount_invoiced"/></td></tr>
+                                    <tr><th>Paid</th><td><span t-field="lease.amount_paid"/></td></tr>
+                                    <tr><th>Balance Due</th><td><strong t-field="lease.amount_due"/></td></tr>
+                                    <tr t-if="lease.amount_overdue"><th>Overdue</th><td class="text-danger"><strong t-field="lease.amount_overdue"/></td></tr>
+                                </table>
+                            </div>
+                        </div>
+                        <table class="table table-sm o_re_schedule mt-3">
+                            <thead><tr><th>Instalment</th><th>Due Date</th><th>Invoice</th><th>Status</th>
+                                <th class="text-end">Amount</th><th class="text-end">Paid</th><th class="text-end">Balance</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="lease.installment_ids.filtered(lambda i: i.state != 'cancel')" t-as="inst"
+                                    t-att-class="'text-danger' if inst.is_overdue else ''">
+                                    <td t-out="inst.name"/>
+                                    <td><span t-field="inst.due_date"/></td>
+                                    <td t-out="inst.invoice_id.name or '-'"/>
+                                    <td><span t-field="inst.state"/></td>
+                                    <td class="text-end"><span t-field="inst.total_amount"/></td>
+                                    <td class="text-end"><span t-field="inst.amount_paid"/></td>
+                                    <td class="text-end"><span t-field="inst.amount_residual"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="text-muted small">Statement generated on <span t-out="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/>.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============ Sale agreement ============ -->
+    <template id="report_property_sale">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="sale">
+                <t t-call="web.external_layout">
+                    <t t-set="prop" t-value="sale.property_id"/>
+                    <div class="page o_re_report">
+                        <h2 class="o_re_title">Sale Agreement <span t-field="sale.name"/></h2>
+                        <div class="o_re_subtitle">Booked on <span t-field="sale.booking_date"/>
+                            <t t-if="sale.contract_date"> · Signed on <span t-field="sale.contract_date"/></t></div>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <t t-call="hse_real_estate.report_party_block">
+                                    <t t-set="role">Seller</t>
+                                    <t t-set="partner" t-value="sale.seller_id or sale.company_id.partner_id"/>
+                                </t>
+                            </div>
+                            <div class="col-6">
+                                <t t-call="hse_real_estate.report_party_block">
+                                    <t t-set="role">Buyer</t>
+                                    <t t-set="partner" t-value="sale.buyer_id"/>
+                                </t>
+                                <div t-if="sale.co_buyer_ids" class="small">Co-buyers: <span t-out="', '.join(sale.co_buyer_ids.mapped('name'))"/></div>
+                            </div>
+                        </div>
+                        <h5 class="o_re_section">Property</h5>
+                        <t t-call="hse_real_estate.report_property_block"/>
+                        <h5 class="o_re_section">Price</h5>
+                        <table class="table table-sm o_re_kv">
+                            <tr><th>Sale Price</th><td><span t-field="sale.sale_price"/></td>
+                                <th>Discount</th><td><span t-field="sale.discount_amount"/></td></tr>
+                            <tr><th>Net Price</th><td><strong t-field="sale.net_price"/></td>
+                                <th>Transfer Fee</th><td><span t-field="sale.transfer_fee_amount"/> (<span t-field="sale.transfer_fee_paid_by"/>)</td></tr>
+                            <tr><th>Payment Plan</th><td colspan="3"><span t-out="sale.payment_plan_id.name or 'Full payment'"/></td></tr>
+                        </table>
+                        <h5 class="o_re_section">Payment Schedule</h5>
+                        <table class="table table-sm o_re_schedule">
+                            <thead><tr><th>Milestone</th><th>Due</th><th class="text-end">%</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="sale.installment_ids.filtered(lambda i: i.state != 'cancel')" t-as="inst">
+                                    <td t-out="inst.name"/>
+                                    <td><span t-field="inst.due_date"/></td>
+                                    <td class="text-end"><span t-out="inst.percent" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    <td class="text-end"><span t-field="inst.amount"/></td>
+                                    <td><span t-field="inst.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div t-if="sale.terms" class="o_re_terms">
+                            <h5 class="o_re_section">Terms &amp; Conditions</h5>
+                            <div t-field="sale.terms"/>
+                        </div>
+                        <div class="row o_re_signatures">
+                            <div class="col-6"><div class="o_re_sign_line"/>Seller / Authorised Signatory</div>
+                            <div class="col-6"><div class="o_re_sign_line"/>Buyer</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============ Maintenance work order ============ -->
+    <template id="report_maintenance">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="req">
+                <t t-call="web.external_layout">
+                    <div class="page o_re_report">
+                        <h2 class="o_re_title">Work Order <span t-field="req.name"/></h2>
+                        <div class="o_re_subtitle"><span t-field="req.title"/></div>
+                        <table class="table table-sm o_re_kv mt-3">
+                            <tr><th>Property</th><td><span t-out="req.property_id.display_name"/></td>
+                                <th>Location</th><td><span t-out="req.location_detail or '-'"/></td></tr>
+                            <tr><th>Tenant</th><td><span t-out="req.tenant_id.name or '-'"/> <span t-out="req.tenant_id.phone or ''"/></td>
+                                <th>Category</th><td><span t-out="req.category_id.name or '-'"/></td></tr>
+                            <tr><th>Priority</th><td><span t-field="req.priority"/></td>
+                                <th>Requested</th><td><span t-field="req.request_date"/></td></tr>
+                            <tr><th>Assigned To</th><td><span t-out="req.user_id.name or '-'"/></td>
+                                <th>Contractor</th><td><span t-out="req.vendor_id.name or '-'"/></td></tr>
+                            <tr><th>Scheduled</th><td><span t-field="req.scheduled_date"/></td>
+                                <th>Access w/o tenant</th><td><t t-if="req.access_permission">Yes</t><t t-else="">No</t></td></tr>
+                        </table>
+                        <h5 class="o_re_section">Description</h5>
+                        <div t-field="req.description"/>
+                        <t t-if="req.line_ids">
+                            <h5 class="o_re_section">Materials &amp; Labour</h5>
+                            <table class="table table-sm">
+                                <thead><tr><th>Description</th><th class="text-end">Qty</th><th class="text-end">Unit Cost</th><th class="text-end">Total</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="req.line_ids" t-as="line">
+                                        <td t-out="line.name"/>
+                                        <td class="text-end" t-out="line.quantity"/>
+                                        <td class="text-end"><span t-field="line.unit_cost"/></td>
+                                        <td class="text-end"><span t-field="line.cost_subtotal"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <h5 class="o_re_section">Work Done</h5>
+                        <div t-if="req.resolution" t-field="req.resolution"/>
+                        <div t-else="" class="o_re_blank_box"/>
+                        <div class="row o_re_signatures">
+                            <div class="col-6"><div class="o_re_sign_line"/>Technician</div>
+                            <div class="col-6"><div class="o_re_sign_line"/>Tenant (job completed)</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============ Inspection ============ -->
+    <template id="report_inspection">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="insp">
+                <t t-call="web.external_layout">
+                    <div class="page o_re_report">
+                        <h2 class="o_re_title"><span t-field="insp.inspection_type"/> Inspection <span t-field="insp.name"/></h2>
+                        <table class="table table-sm o_re_kv mt-3">
+                            <tr><th>Property</th><td><span t-out="insp.property_id.display_name"/></td>
+                                <th>Date</th><td><span t-field="insp.date"/></td></tr>
+                            <tr><th>Tenant</th><td><span t-out="insp.tenant_id.name or '-'"/></td>
+                                <th>Inspector</th><td><span t-out="insp.inspector_id.name or '-'"/></td></tr>
+                            <tr><th>Electricity / Water / Gas</th><td><span t-out="insp.meter_electricity or '-'"/> / <span t-out="insp.meter_water or '-'"/> / <span t-out="insp.meter_gas or '-'"/></td>
+                                <th>Keys / Cards</th><td><span t-out="insp.keys_handed"/></td></tr>
+                        </table>
+                        <table class="table table-sm o_re_schedule">
+                            <thead><tr><th>Area</th><th>Item</th><th>Condition</th><th>Notes</th><th class="text-end">Deduction</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="insp.line_ids" t-as="line">
+                                    <td t-out="line.area"/>
+                                    <td t-out="line.item"/>
+                                    <td><span t-field="line.condition"/></td>
+                                    <td t-out="line.notes or ''"/>
+                                    <td class="text-end"><span t-if="line.deduction_amount" t-field="line.deduction_amount"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot t-if="insp.total_deduction">
+                                <tr><td colspan="4" class="text-end"><strong>Total deductions</strong></td>
+                                    <td class="text-end"><strong t-field="insp.total_deduction"/></td></tr>
+                            </tfoot>
+                        </table>
+                        <div t-if="insp.note" t-field="insp.note"/>
+                        <div class="row o_re_signatures">
+                            <div class="col-6">
+                                <img t-if="insp.inspector_signature" t-att-src="image_data_uri(insp.inspector_signature)" style="max-height: 60px;"/>
+                                <div class="o_re_sign_line"/>Inspector
+                            </div>
+                            <div class="col-6">
+                                <img t-if="insp.tenant_signature" t-att-src="image_data_uri(insp.tenant_signature)" style="max-height: 60px;"/>
+                                <div class="o_re_sign_line"/>Tenant
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============ Cheque receipt ============ -->
+    <template id="report_cheque_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs.mapped('partner_id')" t-as="partner">
+                <t t-call="web.external_layout">
+                    <t t-set="cheques" t-value="docs.filtered(lambda c: c.partner_id == partner)"/>
+                    <div class="page o_re_report">
+                        <h2 class="o_re_title">Cheque Receipt</h2>
+                        <p>Received from <strong t-out="partner.name"/> the following cheque(s):</p>
+                        <table class="table table-sm o_re_schedule">
+                            <thead><tr><th>Cheque No.</th><th>Bank</th><th>Date</th><th>Contract</th><th class="text-end">Amount</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="cheques" t-as="chq">
+                                    <td t-out="chq.name"/>
+                                    <td t-out="chq.bank_id.name or '-'"/>
+                                    <td><span t-field="chq.cheque_date"/></td>
+                                    <td t-out="chq.lease_id.name or chq.sale_installment_id.sale_id.name or '-'"/>
+                                    <td class="text-end"><span t-field="chq.amount"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr><td colspan="4" class="text-end"><strong>Total</strong></td>
+                                    <td class="text-end"><strong t-out="sum(cheques.mapped('amount'))" t-options="{'widget': 'monetary', 'display_currency': cheques[:1].currency_id}"/></td></tr>
+                            </tfoot>
+                        </table>
+                        <p class="small text-muted">Cheques are accepted subject to realisation. A returned cheque fee applies to unpaid cheques.</p>
+                        <div class="row o_re_signatures">
+                            <div class="col-6"><div class="o_re_sign_line"/>Received by</div>
+                            <div class="col-6"><div class="o_re_sign_line"/>Date</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============ Owner statement ============ -->
+    <template id="report_owner_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wiz">
+                <t t-call="web.external_layout">
+                    <div class="page o_re_report">
+                        <h2 class="o_re_title">Owner Statement</h2>
+                        <div class="o_re_subtitle"><span t-out="wiz.owner_id.name"/> ·
+                            <span t-field="wiz.date_from"/> to <span t-field="wiz.date_to"/></div>
+                        <table class="table table-sm o_re_schedule mt-3">
+                            <thead><tr><th>Property</th><th>Tenant</th><th class="text-end">Rent Invoiced</th><th class="text-end">Collected</th>
+                                <th class="text-end">Expenses</th><th class="text-end">Mgmt Fee</th><th class="text-end">Net</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="wiz.line_ids" t-as="line">
+                                    <td t-out="line.property_id.display_name"/>
+                                    <td t-out="line.tenant_id.name or '-'"/>
+                                    <td class="text-end"><span t-field="line.rent_invoiced"/></td>
+                                    <td class="text-end"><span t-field="line.rent_collected"/></td>
+                                    <td class="text-end"><span t-field="line.expenses"/></td>
+                                    <td class="text-end"><span t-field="line.management_fee"/> <small>(<t t-out="line.management_fee_percent"/>%)</small></td>
+                                    <td class="text-end"><span t-field="line.net_amount"/></td>
+                                </tr>
+                                <tr t-if="not wiz.line_ids"><td colspan="7" class="text-center text-muted">No activity in this period.</td></tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2" class="text-end"><strong>Totals</strong></td>
+                                    <td class="text-end"><strong t-field="wiz.total_invoiced"/></td>
+                                    <td class="text-end"><strong t-field="wiz.total_collected"/></td>
+                                    <td class="text-end"><strong t-field="wiz.total_expenses"/></td>
+                                    <td class="text-end"><strong t-field="wiz.total_fees"/></td>
+                                    <td class="text-end"><strong t-field="wiz.total_net"/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <p class="small text-muted">Amounts exclude taxes. Collected rent is the paid share of rent invoices dated in the period.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_category_real_estate" model="product.category">
+        <field name="name">Real Estate</field>
+    </record>
+
+    <record id="product_rent_residential" model="product.product">
+        <field name="name">Residential Rent</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="list_price">0</field>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="product_rent_commercial" model="product.product">
+        <field name="name">Commercial Rent</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_security_deposit" model="product.product">
+        <field name="name">Security Deposit</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="list_price">0</field>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        <field name="description_sale">Refundable security deposit. Map its income account to a deposit liability account.</field>
+    </record>
+    <record id="product_service_charge" model="product.product">
+        <field name="name">Service Charges</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_registration_fee" model="product.product">
+        <field name="name">Contract Registration Fee (Ejari / Tawtheeq)</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">220</field>
+    </record>
+    <record id="product_admin_fee" model="product.product">
+        <field name="name">Administration Fee</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_parking" model="product.product">
+        <field name="name">Parking Space</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_chiller" model="product.product">
+        <field name="name">Chiller / District Cooling</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_late_fee" model="product.product">
+        <field name="name">Late Payment Fee</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_bounce_fee" model="product.product">
+        <field name="name">Returned Cheque Fee</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">500</field>
+    </record>
+    <record id="product_damage" model="product.product">
+        <field name="name">Damage / Deposit Deduction</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_termination_fee" model="product.product">
+        <field name="name">Early Termination Penalty</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_property_sale" model="product.product">
+        <field name="name">Property Sale</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_transfer_fee" model="product.product">
+        <field name="name">Property Transfer Fee</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">0</field>
+        <field name="taxes_id" eval="[(5, 0, 0)]"/>
+    </record>
+    <record id="product_commission" model="product.product">
+        <field name="name">Brokerage Commission</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_maintenance" model="product.product">
+        <field name="name">Maintenance Service</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_management_fee" model="product.product">
+        <field name="name">Property Management Fee</field>
+        <field name="type">service</field>
+        <field name="categ_id" ref="product_category_real_estate"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="list_price">0</field>
+    </record>
+
+    <function model="res.company" name="_re_set_default_products"/>
+</odoo>
